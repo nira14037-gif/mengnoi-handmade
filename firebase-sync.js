@@ -102,14 +102,14 @@ async function connectUser(user) {
   let snap;
   try { snap = await getDoc(ref); }
   catch (error) {
-    console.error(error);
-    status("เชื่อมคลาวด์ไม่ได้ • ข้อมูลในเครื่องยังอยู่");
-    return;
+    console.warn("Cloud read unavailable; waiting for Firestore listener:", error);
+    status("ออฟไลน์ • ใช้ข้อมูลในเครื่อง");
+    snap = null;
   }
 
-  if (!snap.exists()) {
+  if (snap && !snap.exists()) {
     await saveCloud(local, user.uid);
-  } else {
+  } else if (snap && snap.exists()) {
     const remote = cleanData(snap.data());
     let previous = null;
     try { previous = localStorage.getItem(LAST_SYNC_KEY); } catch {}
@@ -124,7 +124,10 @@ async function connectUser(user) {
 
   stopCloudListener();
   stopSnapshot = onSnapshot(ref, { includeMetadataChanges: true }, snapshot => {
-    if (!snapshot.exists()) return;
+    if (!snapshot.exists()) {
+      if (navigator.onLine) saveCloud(window.MengnoiApp.getData(), user.uid);
+      return;
+    }
     const incoming = cleanData(snapshot.data());
     const current = cleanData(window.MengnoiApp.getData());
     if (serialize(incoming) !== serialize(current)) {
