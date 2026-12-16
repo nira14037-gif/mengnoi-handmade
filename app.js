@@ -1,6 +1,6 @@
 const KEY='buy_ship_pwa_v1';let db={buys:[],ships:[],customers:[],materials:[]};
 const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert('พื้นที่เก็บข้อมูลไม่เพียงพอ กรุณาส่งออกไฟล์สำรองและลบข้อมูลที่ไม่จำเป็น')}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));render();window.dispatchEvent(new CustomEvent('mengnoi:data-change',{detail:JSON.parse(JSON.stringify(db))}))}catch(e){alert('พื้นที่เก็บข้อมูลไม่เพียงพอ กรุณาส่งออกไฟล์สำรองและลบข้อมูลที่ไม่จำเป็น')}}
 async function init(){try{const old=localStorage.getItem(KEY);if(old){db={...db,...JSON.parse(old)}}else{const r=await fetch('./seed.json');if(r.ok){db={...db,...await r.json()};localStorage.setItem(KEY,JSON.stringify(db))}}}catch(e){console.error(e)}$('buyDate').value=today();$('shipDate').value=today();if(!$('buyLines').children.length)addBuyLine();render();calc();}
 function total(a){return a.reduce((s,x)=>s+Number(x.qty||0)*Number(x.price||0),0)}function customer(id){return db.customers.find(c=>c.id===id)||{}}
 function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -40,6 +40,15 @@ $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let 
 function network(){ $('net').textContent=navigator.onLine?'ออนไลน์':'ออฟไลน์ • พร้อมใช้';$('net').style.background=navigator.onLine?'#ffffff20':'#f2b35b33'}window.addEventListener('online',network);window.addEventListener('offline',network);network();
 let installPrompt;$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').disabled=true}else alert('บน iPhone/iPad ให้กดปุ่มแชร์ใน Safari แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”')};window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').disabled=false});window.addEventListener('appinstalled',()=>{$('installBtn').disabled=true});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.error);init();
+window.MengnoiApp = {
+  getData: () => JSON.parse(JSON.stringify(db)),
+  replaceData: next => {
+    db = { buys: Array.isArray(next?.buys) ? next.buys : [], ships: Array.isArray(next?.ships) ? next.ships : [], customers: Array.isArray(next?.customers) ? next.customers : [], materials: Array.isArray(next?.materials) ? next.materials : [] };
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.error(e); }
+    render();
+  }
+};
+
 
 // Redesigned thermal receipt + shipping label templates based on the user's samples
 const PRINT_KEY='mengnoi_print_settings_v2';
