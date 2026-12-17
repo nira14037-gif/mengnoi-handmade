@@ -74,7 +74,7 @@ const script=`function backHome(){try{if(window.opener&&!window.opener.closed){w
 function saveAsImage(){
  const W=Math.max(220,document.getElementById('imageContent').scrollWidth),pad=18,fs=14,line=24;
  const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
- const lines=(value,max)=>{const out=[];String(value||'-').split(/\r?\n/).forEach(part=>{let v=part.trim()||' ';while(v.length>max){out.push(v.slice(0,max));v=v.slice(max)}out.push(v)});return out};
+ const lines=(value,max)=>{const out=[];String(value||'-').split(/\\r?\\n/).forEach(part=>{let v=part.trim()||' ';while(v.length>max){out.push(v.slice(0,max));v=v.slice(max)}out.push(v)});return out};
  let nodes=[],y=pad+fs;
  const text=(v,size=fs,bold=false,align='start',x=pad)=>{nodes.push('<text x="'+x+'" y="'+y+'" font-family="Tahoma,Leelawadee UI,sans-serif" font-size="'+size+'" font-weight="'+(bold?'700':'400')+'" text-anchor="'+align+'" fill="#111">'+xml(v)+'</text>');y+=line};
  const wrapped=(v,max,bold=false)=>lines(v,max).forEach(z=>text(z,fs,bold));
