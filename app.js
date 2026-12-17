@@ -87,9 +87,10 @@ function printShipping(i,mode){
  const height=Math.max(520,y+24),border=mode==='label'?'<rect x="12" y="12" width="'+(W-24)+'" height="'+(height-24)+'" fill="none" stroke="#222" stroke-width="3" stroke-dasharray="8 7"/>':'<rect x="12" y="12" width="'+(W-24)+'" height="'+(height-24)+'" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5 5"/>';
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+height+'" viewBox="0 0 '+W+' '+height+'"><rect width="100%" height="100%" fill="#fff"/>'+border+parts.join('')+'</svg>';
  const back='<button onclick="backHome()" aria-label="ย้อนกลับ" style="position:fixed;z-index:5;top:12px;left:12px;width:44px;height:44px;border:0;border-radius:50%;background:#e99caf;color:white;font-size:30px">‹</button>';
- const css='*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Tahoma,Arial,sans-serif;padding:64px 10px 18px;display:flex;justify-content:center;align-items:flex-start}#docImage{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 84px);object-fit:contain}';
+ const css='*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Tahoma,Arial,sans-serif;padding:64px 10px 82px;display:flex;justify-content:center;align-items:flex-start}#docImage{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain}#savePng{position:fixed;z-index:6;bottom:16px;left:50%;transform:translateX(-50%);border:0;border-radius:24px;padding:13px 28px;background:#e99caf;color:#fff;font-size:17px;font-weight:700;box-shadow:0 3px 12px #0002}#savePng:disabled{opacity:.55}';
  const scriptLines=[
   'function backHome(){try{if(window.opener&&!window.opener.closed){window.close();return}}catch(e){}if(history.length>1)history.back();else location.href="./"}',
+  'async function savePng(){const img=document.getElementById("docImage"),btn=document.getElementById("savePng");if(!img.src)return;btn.disabled=true;try{const blob=await (await fetch(img.src)).blob(),file=new File([blob],img.dataset.filename||"mengnoi-document.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"บันทึกภาพเอกสาร"})}else{const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=img.dataset.filename||"mengnoi-document.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}}catch(e){if(e.name!=="AbortError")alert("บันทึกภาพไม่สำเร็จ กรุณาลองอีกครั้งค่ะ: "+e.message)}finally{btn.disabled=false}}',
   '(async function(){const img=document.getElementById("docImage");try{',
   'const source='+JSON.stringify(svg)+';',
   'const blob=new Blob([source],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),preview=new Image();',
@@ -97,11 +98,11 @@ function printShipping(i,mode){
   'const scale=2,canvas=document.createElement("canvas");canvas.width=preview.naturalWidth*scale;canvas.height=preview.naturalHeight*scale;',
   'const ctx=canvas.getContext("2d");if(!ctx)throw new Error("อุปกรณ์ไม่รองรับการสร้างภาพ");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(preview,0,0,canvas.width,canvas.height);',
   'const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("สร้างไฟล์ PNG ไม่สำเร็จ")),"image/png"));',
-  'img.src=URL.createObjectURL(png);img.alt='+JSON.stringify(title)+';img.dataset.filename='+JSON.stringify((mode==='label'?'ใบปะหน้า':'ใบส่งสินค้า')+'-'+order+'.png')+';URL.revokeObjectURL(url);',
+  'img.src=URL.createObjectURL(png);img.alt='+JSON.stringify(title)+';img.dataset.filename='+JSON.stringify((mode==='label'?'ใบปะหน้า':'ใบส่งสินค้า')+'-'+order+'.png')+';document.getElementById("savePng").disabled=false;URL.revokeObjectURL(url);',
   '}catch(err){document.getElementById("error").textContent="ไม่สามารถสร้างภาพได้: "+err.message}})();'
  ].join('\n');
  win.document.open();
- win.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+back+'<img id="docImage" alt="กำลังสร้างภาพเอกสาร"><p id="error" style="position:fixed;bottom:8px;color:#b33;text-align:center"></p><script>'+scriptLines+'<\/script></body></html>');
+ win.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+back+'<img id="docImage" alt="กำลังสร้างภาพเอกสาร"><button id="savePng" onclick="savePng()" disabled>บันทึกภาพ PNG</button><p id="error" style="position:fixed;bottom:8px;color:#b33;text-align:center"></p><script>'+scriptLines+'<\/script></body></html>');
  win.document.close();
 }
 window.printShipping=printShipping;
