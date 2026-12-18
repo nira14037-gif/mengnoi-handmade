@@ -64,27 +64,33 @@ function printShipping(i,mode){
  const win=window.open('','_blank');if(!win){alert('กรุณาอนุญาตหน้าต่างป๊อปอัปสำหรับเว็บไซต์นี้ แล้วลองอีกครั้งค่ะ');return;}
  const order=String(x.order||'order').replace(/[^a-zA-Z0-9ก-๙_-]/g,'_'),title=mode==='label'?'ใบปะหน้าพัสดุ':'ใบส่งสินค้า';
  const xml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
- const W=width===58?460:620,pad=24,parts=[];let y=48;
- const txt=(v,xp,yp,size,weight,anchor)=>{const raw=String(v??''),max=W-2*pad-24,est=Array.from(raw).length*size*.92,fs=est>max?Math.max(13,size*max/est):size;return '<text x="'+xp+'" y="'+yp+'" font-family="Tahoma,Arial,sans-serif" font-size="'+fs.toFixed(1)+'" font-weight="'+(weight||'400')+'" text-anchor="'+(anchor||'start')+'" fill="#000">'+xml(raw)+'</text>'};
- const line=(yy,color,dash)=>parts.push('<line x1="'+pad+'" y1="'+yy+'" x2="'+(W-pad)+'" y2="'+yy+'" stroke="'+(color||'#333')+'" stroke-width="2" stroke-dasharray="'+(dash||'3 5')+'"/>');
+ const W=width===58?460:620,pad=26,parts=[];let y=52;
+ const txt=(v,xp,yp,size,weight,anchor)=>{const raw=String(v??''),max=W-2*pad-22,est=Array.from(raw).length*size*.92,fs=est>max?Math.max(13,size*max/est):size;return '<text x="'+xp+'" y="'+yp+'" font-family="Tahoma,Arial,sans-serif" font-size="'+fs.toFixed(1)+'" font-weight="'+(weight||'400')+'" text-anchor="'+(anchor||'start')+'" fill="#111">'+xml(raw)+'</text>'};
+ const line=(yy,dash='4 7',sw=3)=>parts.push('<line x1="'+pad+'" y1="'+yy+'" x2="'+(W-pad)+'" y2="'+yy+'" stroke="#111" stroke-width="'+sw+'" stroke-dasharray="'+dash+'" stroke-linecap="round"/>');
  if(mode==='label'){
-  parts.push(txt('ผู้ส่ง  '+(cfg.senderPhone||''),pad+8,y,29,'700'));y+=62;parts.push(txt(cfg.senderName||'',pad+8,y,27,'700'));y+=48;
+  parts.push(txt('ผู้ส่ง  '+(cfg.senderPhone||''),pad+8,y,29,'700'));y+=62;parts.push(txt(cfg.senderName||'ร้านเหม่งน้อย แฮนด์เมท',pad+8,y,27,'700'));y+=48;
   String(cfg.senderAddress||'').split(/\n/).forEach(v=>{parts.push(txt(v,pad+8,y,24));y+=39});
-  y+=95;line(y,'#a22','10 8');y+=56;parts.push(txt('♡',W/2,y,32,'400','middle'));y+=88;
+  y+=80;line(y,'10 9',4);y+=56;parts.push(txt('♡',W/2,y,32,'400','middle'));y+=88;
   parts.push(txt('ผู้รับ  '+(c.phone||'-'),pad+8,y,29,'700'));y+=62;parts.push(txt(c.name||'กรุณาเพิ่มชื่อลูกค้า',pad+8,y,27,'700'));y+=48;
   String(c.address||'กรุณาเพิ่มที่อยู่ลูกค้า').split(/\n/).forEach(v=>{parts.push(txt(v,pad+8,y,24));y+=39});
   y=Math.max(y+65,850);line(y);y+=38;parts.push(txt('ร้านเหม่งน้อย แฮนด์เมท',W/2,y,23,'700','middle'));y+=35;
  }else{
-  parts.push(txt('♡ ร้านเหม่งน้อย แฮนด์เมท ♡',W/2,y,30,'700','middle'));y+=48;parts.push(txt('ใบส่งสินค้า / ใบแจ้งยอดชำระ',W/2,y,23,'700','middle'));y+=25;parts.push(txt('วันที่ส่งสินค้า : '+thaiDate(x.date),W/2,y,23,'700','middle'));y+=38;line(y);y+=42;
-  parts.push(txt(x.item||'สินค้า',pad+8,y,29,'700'));y+=55;parts.push(txt('จำนวน',pad+8,y,25));parts.push(txt(String(x.qty)+' ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'#555','2 4');y+=42;
-  parts.push(txt('ราคา',pad+8,y,25));parts.push(txt(money(x.price)+' / ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'#555','2 4');y+=55;
-  parts.push(txt('ยอดรวม',pad+8,y,27));parts.push(txt(money(x.qty*x.price),W-pad-8,y,36,'700','end'));y+=30;line(y);y+=48;
-  [['ชื่อบัญชี',cfg.accountName],['เลขบัญชี',cfg.accountNo],['ธนาคาร',cfg.bankName],['ชื่อไลน์',cfg.lineName]].forEach(a=>{parts.push(txt(a[0]+' : '+(a[1]||''),pad+8,y,28,'700'));y+=44});parts.push(txt('เบอร์โทร : '+(cfg.senderPhone||''),pad+8,y,23));y+=37;
-  y+=18;parts.push(txt('PromptPay',W/2,y,24,'700','middle'));y+=12;
-  if(String(PROMPTPAY_QR||'').startsWith('data:image/'))parts.push('<image href="'+xml(PROMPTPAY_QR)+'" x="'+((W-260)/2)+'" y="'+y+'" width="260" height="260" preserveAspectRatio="xMidYMid meet"/>');
-  y+=290;parts.push(txt('ขอบคุณที่อุดหนุนนะคะ ♡',W/2,y,22,'700','middle'));y+=40;
+  parts.push(txt('♡  ร้านเหม่งน้อย แฮนด์เมท  ♡',W/2,y,30,'700','middle'));y+=48;
+  parts.push(txt('🐱  ใบส่งสินค้า / ใบแจ้งยอดชำระ  🐱',W/2,y,22,'700','middle'));y+=32;
+  line(y,'10 9',4);y+=42;
+  parts.push(txt(x.item||'สินค้า',W/2,y,29,'700','middle'));y+=48;line(y,'',2);y+=48;
+  parts.push(txt('จำนวน',pad+8,y,25));parts.push(txt(String(x.qty)+' ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'2 5',2);y+=42;
+  parts.push(txt('ราคา',pad+8,y,25));parts.push(txt(money(x.price)+' / ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'2 5',2);y+=48;
+  parts.push(txt('ยอดรวม',pad+8,y,28,'700'));parts.push(txt(money(x.qty*x.price),W-pad-8,y,34,'700','end'));y+=34;
+  line(y,'10 9',4);y+=48;
+  [['ชื่อบัญชี',cfg.accountName],['เลขบัญชี',cfg.accountNo],['ธนาคาร',cfg.bankName],['ชื่อไลน์',cfg.lineName]].forEach(a=>{parts.push(txt(a[0]+' : '+(a[1]||''),pad+8,y,25));y+=42});
+  parts.push(txt('เบอร์โทร : '+(cfg.senderPhone||''),pad+8,y,23));y+=48;
+  line(y,'10 9',4);y+=42;parts.push(txt('PromptPay',W/2,y,24,'700','middle'));y+=16;
+  if(String(PROMPTPAY_QR||'').startsWith('data:image/'))parts.push('<image href="'+xml(PROMPTPAY_QR)+'" x="'+((W-270)/2)+'" y="'+y+'" width="270" height="270" preserveAspectRatio="xMidYMid meet"/>');
+  y+=292;parts.push(txt('🐱  ขอบคุณที่อุดหนุนนะคะ  ♡  🐱',W/2,y,21,'700','middle'));y+=42;
+  line(y,'10 9',4);y+=24;
  }
- const height=Math.max(520,y+24),border=mode==='label'?'<rect x="12" y="12" width="'+(W-24)+'" height="'+(height-24)+'" fill="none" stroke="#222" stroke-width="3" stroke-dasharray="8 7"/>':'<rect x="12" y="12" width="'+(W-24)+'" height="'+(height-24)+'" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="5 5"/>';
+ const height=Math.max(520,y+24),border=mode==='label'?'<rect x="12" y="12" width="'+(W-24)+'" height="'+(height-24)+'" fill="none" stroke="#222" stroke-width="3" stroke-dasharray="8 7"/>':'';
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+height+'" viewBox="0 0 '+W+' '+height+'"><rect width="100%" height="100%" fill="#fff"/>'+border+parts.join('')+'</svg>';
  const back='<button onclick="backHome()" aria-label="ย้อนกลับ" style="position:fixed;z-index:5;top:12px;left:12px;width:44px;height:44px;border:0;border-radius:50%;background:#e99caf;color:white;font-size:30px">‹</button>';
  const css='*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#fff}body{font-family:Tahoma,Arial,sans-serif;padding:64px 10px 82px;display:flex;justify-content:center;align-items:flex-start}#docImage{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain}#savePng{position:fixed;z-index:6;bottom:16px;left:50%;transform:translateX(-50%);border:0;border-radius:24px;padding:13px 28px;background:#e99caf;color:#fff;font-size:17px;font-weight:700;box-shadow:0 3px 12px #0002}#savePng:disabled{opacity:.55}';
@@ -102,7 +108,7 @@ function printShipping(i,mode){
   '}catch(err){document.getElementById("error").textContent="ไม่สามารถสร้างภาพได้: "+err.message}})();'
  ].join('\n');
  win.document.open();
- win.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+back+'<img id="docImage" alt="กำลังสร้างภาพเอกสาร"><button id="savePng" onclick="savePng()" disabled>บันทึกภาพ PNG</button><p id="error" style="position:fixed;bottom:8px;color:#b33;text-align:center"></p><script>'+scriptLines+'<\/script></body></html>');
+ win.document.write('<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>'+title+'</title><style>'+css+'</style></head><body>'+back+'<img id="docImage" alt="กำลังสร้างภาพเอกสาร"><button id="savePng" onclick="savePng()" disabled>บันทึกภาพ PNG</button><p id="error" style="position:fixed;bottom:8px;color:#b33;text-align:center"></p><script>'+scriptLines+'<\\/script></body></html>');
  win.document.close();
 }
 window.printShipping=printShipping;
