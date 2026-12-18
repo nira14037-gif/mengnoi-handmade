@@ -75,7 +75,7 @@ function printShipping(i,mode){
   String(c.address||'กรุณาเพิ่มที่อยู่ลูกค้า').split(/\n/).forEach(v=>{parts.push(txt(v,pad+8,y,24));y+=39});
   y=Math.max(y+65,850);line(y);y+=38;parts.push(txt('ร้านเหม่งน้อย แฮนด์เมท',W/2,y,23,'700','middle'));y+=35;
  }else{
-  parts.push(txt('♡ ร้านเหม่งน้อย แฮนด์เมท ♡',W/2,y,30,'700','middle'));y+=48;parts.push(txt('ใบส่งสินค้า / ใบแจ้งยอดชำระ',W/2,y,23,'700','middle'));y+=25;parts.push(txt('วันที่ส่งสินค้า : '+thaiDate(x.date),pad+8,y,23,'700'));y+=38;line(y);y+=42;
+  parts.push(txt('♡ ร้านเหม่งน้อย แฮนด์เมท ♡',W/2,y,30,'700','middle'));y+=48;parts.push(txt('ใบส่งสินค้า / ใบแจ้งยอดชำระ',W/2,y,23,'700','middle'));y+=25;parts.push(txt('วันที่ส่งสินค้า : '+thaiDate(x.date),W/2,y,23,'700','middle'));y+=38;line(y);y+=42;
   parts.push(txt(x.item||'สินค้า',pad+8,y,29,'700'));y+=55;parts.push(txt('จำนวน',pad+8,y,25));parts.push(txt(String(x.qty)+' ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'#555','2 4');y+=42;
   parts.push(txt('ราคา',pad+8,y,25));parts.push(txt(money(x.price)+' / ชุด',W-pad-8,y,25,'700','end'));y+=45;line(y,'#555','2 4');y+=55;
   parts.push(txt('ยอดรวม',pad+8,y,27));parts.push(txt(money(x.qty*x.price),W-pad-8,y,36,'700','end'));y+=30;line(y);y+=48;
